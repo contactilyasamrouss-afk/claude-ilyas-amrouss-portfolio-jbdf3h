@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Road to Abi Ep 5</title>
+<style>
+  @font-face { font-family: "Kalam"; font-weight: 400; src: url(fonts/kalam-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Kalam"; font-weight: 700; src: url(fonts/kalam-latin-700-normal.woff2) format("woff2"); }
+  :root {
+    --ink: #1D1D1F; --wall: #D7E3EA; --floor: #D4A86E; --paper: #FFFDF7; --blue: #3F6FB5; --blue2: #2E5594;
+    --yellow: #FFD43B; --red: #D63B30; --green: #2E9E5B; --grey: #8A8F98;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--wall); }
+  body { font-family: "Kalam", cursive; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--wall); }
+  .wob { filter: url(#wob); }
+  .wob2 { filter: url(#wob2); }
+  #grain { position: absolute; inset: 0; opacity: .22; mix-blend-mode: multiply; pointer-events: none; }
+
+  /* corner labels, like the reference's "STOP 2 · ..." and "DAY 2" boxes */
+  .tagbox { position: absolute; top: 150px; padding: 10px 22px 6px; background: #fff; border: 4px solid var(--ink); border-radius: 6px;
+    font: 700 34px/1.1 "Kalam"; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  #tagL { left: 40px; }
+  #tagL b { color: var(--blue2); }
+  #tagR { right: 40px; color: var(--red); }
+  #tagR span { display: inline-block; min-width: 1.2em; text-align: right; }
+  #plus1 { position: absolute; right: 70px; top: 220px; font: 700 64px/1 "Kalam"; color: var(--green); opacity: 0; }
+
+  /* whiteboard */
+  #board { position: absolute; left: 44px; top: 250px; width: 992px; height: 770px; }
+  #boardFrame { position: absolute; inset: 0; background: #fff; border: 8px solid var(--ink); border-radius: 14px;
+    box-shadow: inset 0 0 0 14px #C9CED6, inset 0 0 0 18px var(--ink); }
+  #tray { position: absolute; left: 120px; right: 120px; bottom: -34px; height: 30px; background: #C9CED6; border: 6px solid var(--ink); border-radius: 0 0 10px 10px; }
+  #tray i { position: absolute; top: -16px; width: 70px; height: 18px; border: 5px solid var(--ink); border-radius: 6px; }
+  .wbs { position: absolute; inset: 0; padding: 46px 50px; opacity: 0; }
+  .hdr { display: flex; align-items: baseline; gap: 20px; }
+  .hdr .no { flex: none; white-space: nowrap; font: 700 46px/1 "Kalam"; color: #fff; background: var(--red); padding: 8px 18px 2px; border-radius: 10px; transform: rotate(-3deg); }
+  .hdr .tt { font: 700 66px/1.05 "Kalam"; }
+  .de { margin-top: 10px; font: 400 34px/1.2 "Kalam"; color: var(--grey); }
+  .de b { color: var(--blue2); font-weight: 700; }
+  .row { position: relative; display: flex; gap: 18px; align-items: flex-start; margin-top: 36px; }
+  .row svg.ic { flex: none; width: 66px; height: 66px; margin-top: 2px; }
+  .row p { font: 700 54px/1.22 "Kalam"; }
+  .row.bad.struck p { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 6px; }
+  .row.bad p { color: #5A5A60; }
+  .row .scrib { position: absolute; left: 70px; right: 10px; top: 0; height: 100%; overflow: visible; pointer-events: none; }
+  .hl { padding: 0 6px; border-radius: 6px; background-image: linear-gradient(var(--yellow), var(--yellow));
+    background-repeat: no-repeat; background-size: 0% 82%; background-position: 0 70%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .rd { color: var(--red); }
+  .chips { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .chip { padding: 8px 22px 2px; border: 4px solid var(--ink); border-radius: 999px; font: 700 42px/1.15 "Kalam"; background: #fff; }
+  .chip.y { background: var(--yellow); }
+  .chip.b { background: #DCE8F7; }
+  .pair { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+  .pair .chip { font-size: 36px; }
+  .pair .chip i { font-style: normal; color: var(--grey); }
+  .note { position: absolute; font: 700 40px/1.1 "Kalam"; color: var(--red); transform: rotate(-5deg); }
+  .note.g { color: var(--green); }
+  .svo { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
+  .svo .chip { font-size: 36px; }
+  .svo .ar { font: 700 44px/1 "Kalam"; }
+
+  /* speech bubble = captions */
+  #bubble { position: absolute; left: 34px; top: 1050px; width: 610px; height: 340px; }
+  #bubbleBg { position: absolute; inset: 0; overflow: visible; }
+  #cap { position: absolute; left: 34px; right: 34px; top: 22px; bottom: 26px; display: flex; align-items: center; justify-content: center;
+    text-align: center; font: 700 56px/1.18 "Kalam"; }
+  #cap .w { display: inline-block; margin: 0 .12em; padding: 0 .08em; border-radius: 8px; }
+  #cap .f { color: #A9ADB5; }
+  #cap .c { background: var(--yellow); }
+
+  /* character + room */
+  #floor { position: absolute; left: 0; right: 0; top: 1400px; bottom: 0; background: var(--floor); }
+  #floorLine { position: absolute; left: -20px; top: 1384px; width: 1120px; height: 40px; overflow: visible; }
+  #kid { position: absolute; left: 640px; top: 880px; width: 420px; height: 760px; overflow: visible; transform-origin: 50% 100%; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1"/>
+      <feDisplacementMap in="SourceGraphic" scale="5"/>
+    </filter>
+    <filter id="wob2" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence id="turb2" type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="1"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+    <g id="icX"><path d="M14 12 C 28 26, 40 40, 54 56 M52 10 C 40 26, 28 40, 12 56" fill="none" stroke="#D63B30" stroke-width="9" stroke-linecap="round"/></g>
+    <g id="icOk"><path d="M10 36 C 18 42, 22 48, 27 56 C 36 38, 46 22, 58 8" fill="none" stroke="#2E9E5B" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+</svg>
+
+<div id="root">
+  <div id="floor"></div>
+  <svg id="floorLine" class="wob" viewBox="0 0 1120 40"><path d="M0 16 C 200 10, 380 22, 560 15 S 900 10, 1120 18" fill="none" stroke="#1D1D1F" stroke-width="7"/>
+    <path d="M80 60 L 120 40 M420 70 L 450 42 M760 66 L 800 40" stroke="#1D1D1F" stroke-width="4" opacity=".4"/></svg>
+
+  <div id="board">
+    <div id="boardFrame" class="wob"></div>
+    <div id="tray" class="wob"><i style="left:80px;background:#D63B30"></i><i style="left:170px;background:#2E5594"></i><i style="left:260px;background:#2E9E5B"></i></div>
+
+    <!-- HOOK: the classic mistake on an exam paper -->
+    <div class="wbs" id="w-hook">
+      <svg class="wob" viewBox="0 0 892 680" style="position:absolute;left:50px;top:40px;width:892px;height:680px;overflow:visible">
+        <g transform="rotate(-3 446 340)">
+          <rect x="150" y="20" width="600" height="640" rx="10" fill="#FFFDF7" stroke="#1D1D1F" stroke-width="6"/>
+          <circle cx="450" cy="20" r="14" fill="#D63B30" stroke="#1D1D1F" stroke-width="5"/>
+          <text x="185" y="90" font-family="Kalam" font-weight="700" font-size="38" fill="#1D1D1F">Englisch · Klausur</text>
+          <text x="185" y="170" font-family="Kalam" font-weight="400" font-size="40" fill="#2E5594">In my meaning, social media</text>
+          <text x="185" y="225" font-family="Kalam" font-weight="400" font-size="40" fill="#2E5594">is dangerous for teenagers.</text>
+          <path id="hkUnder" d="M185 185 q 12 10 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0 t 24 0" fill="none" stroke="#D63B30" stroke-width="6" stroke-linecap="round"/>
+          <g stroke="#3A5A9A" stroke-width="10" stroke-linecap="round" opacity=".55">
+            <path d="M190 290 H700"/><path d="M190 340 H660"/><path d="M190 390 H690"/><path d="M190 440 H560"/></g>
+          <text id="hkN1" x="520" y="120" font-family="Kalam" font-weight="700" font-size="46" fill="#D63B30" transform="rotate(-6 520 120)">false friend!</text>
+          <text x="470" y="600" font-family="Kalam" font-weight="700" font-size="120" fill="#D63B30">10</text>
+          <text x="600" y="600" font-family="Kalam" font-weight="700" font-size="44" fill="#D63B30">/15</text>
+          <path id="hkRing" d="M520 470 C 640 460, 690 520, 670 580 C 650 640, 530 650, 470 610 C 420 570, 440 480, 560 476" fill="none" stroke="#D63B30" stroke-width="8" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- INTRO: false friends -->
+    <div class="wbs" id="w-intro">
+      <div class="hdr"><span class="tt">False friends</span></div>
+      <div class="de"><b>DE</b> falsche Freunde: sehen gleich aus, bedeuten etwas anderes</div>
+      <div style="margin-top:40px">
+        <div class="row" id="ip1" style="margin-top:20px"><p style="font-size:64px">become <span class="rd">≠</span> bekommen</p></div>
+        <div class="row" id="ip2" style="margin-top:20px"><p style="font-size:64px">actual <span class="rd">≠</span> aktuell</p></div>
+        <div class="row" id="ip3" style="margin-top:20px"><p style="font-size:64px">sensible <span class="rd">≠</span> sensibel</p></div>
+      </div>
+      <div id="i5" style="position:absolute;left:56px;right:56px;top:600px;text-align:center;font:700 64px/1 Kalam">5 traps = <span class="rd">lost points</span></div>
+    </div>
+
+    <div class="wbs" id="w-t1">
+      <div class="hdr"><span class="no">TRAP 1</span><span class="tt">become</span></div>
+      <div class="de"><b>DE</b> become ≠ bekommen</div>
+      <div class="pair"><span class="chip b" id="t1p1">become <i>=</i> werden</span><span class="chip y" id="t1p2">bekommen <i>=</i> get</span></div>
+      <div class="row bad" id="t1x"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icX"/></svg><p>Many students <span class="rd">become</span> bad grades.</p></div>
+      <div class="row" id="t1ok"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>Many students <span class="hl" id="t1h">get</span> bad grades.</p></div>
+      <div class="chips" style="margin-left:84px"><span class="chip" id="t1e1">get a job</span><span class="chip" id="t1e2">get help</span></div>
+    </div>
+    <div class="wbs" id="w-t2">
+      <div class="hdr"><span class="no">TRAP 2</span><span class="tt">meaning</span></div>
+      <div class="de"><b>DE</b> meaning ≠ Meinung</div>
+      <div class="pair"><span class="chip b" id="t2p1">meaning <i>=</i> Bedeutung</span><span class="chip y" id="t2p2">Meinung <i>=</i> opinion</span></div>
+      <div class="row bad" id="t2x"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icX"/></svg><p>In my <span class="rd">meaning</span>, …</p></div>
+      <div class="row" id="t2ok"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>In my <span class="hl" id="t2h">opinion</span>, …</p></div>
+      <div class="chips" style="margin-left:84px"><span class="chip" id="t2e1">I believe that …</span><span class="chip" id="t2e2">I am convinced that …</span></div>
+    </div>
+    <div class="wbs" id="w-t3">
+      <div class="hdr"><span class="no">TRAP 3</span><span class="tt">actual</span></div>
+      <div class="de"><b>DE</b> actual ≠ aktuell</div>
+      <div class="pair"><span class="chip b" id="t3p1">actual <i>=</i> tatsächlich</span><span class="chip y" id="t3p2">aktuell <i>=</i> current</span></div>
+      <div class="row bad" id="t3x"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icX"/></svg><p>This is an <span class="rd">actual</span> problem.</p></div>
+      <div class="row" id="t3ok"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>This is a <span class="hl" id="t3h">current</span> problem.</p></div>
+      <div class="chips" style="margin-left:84px"><span class="chip" id="t3e1">actually <i>=</i> in fact</span><span class="chip" id="t3e2">at the moment</span></div>
+    </div>
+    <div class="wbs" id="w-t4">
+      <div class="hdr"><span class="no">TRAP 4</span><span class="tt">eventually</span></div>
+      <div class="de"><b>DE</b> eventually ≠ eventuell</div>
+      <div class="pair"><span class="chip b" id="t4p1">eventually <i>=</i> schließlich</span><span class="chip y" id="t4p2">eventuell <i>=</i> perhaps</span></div>
+      <div class="row bad" id="t4x"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icX"/></svg><p><span class="rd">Eventually</span> it is dangerous.</p></div>
+      <div class="row" id="t4ok"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p><span class="hl" id="t4h">Perhaps</span> it is dangerous.</p></div>
+      <div class="note g" id="t4e" style="position:static;display:inline-block;margin:30px 0 0 84px">“Eventually, he changes his mind.” = in the end ✓</div>
+    </div>
+    <div class="wbs" id="w-t5">
+      <div class="hdr"><span class="no">TRAP 5</span><span class="tt">sensible</span></div>
+      <div class="de"><b>DE</b> sensible ≠ sensibel</div>
+      <div class="pair"><span class="chip b" id="t5p1">sensible <i>=</i> vernünftig</span><span class="chip y" id="t5p2">sensibel <i>=</i> sensitive</span></div>
+      <div class="row bad" id="t5x"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icX"/></svg><p>Teens are very <span class="rd">sensible</span> to criticism.</p></div>
+      <div class="row" id="t5ok"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>Teens are very <span class="hl" id="t5h">sensitive</span> to criticism.</p></div>
+      <div class="note g" id="t5e" style="left:300px;top:650px">“a sensible idea” ✓</div>
+    </div>
+
+    <!-- BONUS -->
+    <div class="wbs" id="w-bonus">
+      <div class="hdr"><span class="no">BONUS</span><span class="tt">Quick-fire</span></div>
+      <div class="row" id="bx1" style="margin-top:50px"><p style="font-size:62px">Handy <span class="rd">→</span> mobile phone</p></div>
+      <div class="row" id="bx2" style="margin-top:30px"><p style="font-size:62px">Chef <span class="rd">→</span> boss</p></div>
+      <div class="row" id="bx3" style="margin-top:30px"><p style="font-size:62px">also <span class="rd">→</span> too <span style="color:var(--grey);font-size:46px">(not “so”)</span></p></div>
+    </div>
+
+    <!-- RECAP -->
+    <div class="wbs" id="w-recap">
+      <div class="hdr"><span class="tt">Recap</span></div>
+      <div style="margin-top:20px">
+        <div class="row" id="rc1"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>bekommen → <b>get</b></p></div>
+        <div class="row" id="rc2"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>Meinung → <b>in my opinion</b></p></div>
+        <div class="row" id="rc3"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>aktuell → <b>current</b></p></div>
+        <div class="row" id="rc4"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>eventuell → <b>perhaps</b></p></div>
+        <div class="row" id="rc5"><svg class="ic wob2" viewBox="0 0 66 66"><use href="#icOk"/></svg><p>sensibel → <b>sensitive</b></p></div>
+      </div>
+    </div>
+
+    <!-- OUTRO -->
+    <div class="wbs" id="w-outro" style="text-align:center">
+      <div style="margin-top:70px;font:700 92px/1 Kalam" id="o1">English mit <span style="background:var(--yellow);padding:0 14px;border-radius:12px">Ilyas</span></div>
+      <div style="margin-top:22px;font:400 42px/1 Kalam;color:var(--grey)" id="o2">Road to Abi 2027 · Landesabitur Hessen</div>
+      <div class="chips" style="justify-content:center;margin-top:80px" id="o3"><span class="chip" style="font-size:52px;padding:14px 40px 8px">Save this</span><span class="chip y" style="font-size:52px;padding:14px 40px 8px">Follow for Ep. 6 →</span></div>
+    </div>
+  </div>
+
+  <!-- the student -->
+  <svg id="kid" class="wob" viewBox="0 0 420 760">
+    <g id="kidBody">
+      <!-- legs -->
+      <g stroke-linecap="round">
+        <path d="M178 470 L 166 680" stroke="#1D1D1F" stroke-width="50"/><path d="M178 470 L 166 680" stroke="#3F6FB5" stroke-width="36"/>
+        <path d="M244 470 L 256 680" stroke="#1D1D1F" stroke-width="50"/><path d="M244 470 L 256 680" stroke="#3F6FB5" stroke-width="36"/>
+      </g>
+      <ellipse cx="150" cy="700" rx="46" ry="22" fill="#fff" stroke="#1D1D1F" stroke-width="7"/>
+      <ellipse cx="272" cy="700" rx="46" ry="22" fill="#fff" stroke="#1D1D1F" stroke-width="7"/>
+      <!-- arms (rotated at the shoulders) -->
+      <g id="armL"><path d="M128 318 L 116 468" stroke="#1D1D1F" stroke-width="46" stroke-linecap="round"/><path d="M128 318 L 116 468" stroke="#3F6FB5" stroke-width="32" stroke-linecap="round"/>
+        <circle cx="116" cy="478" r="21" fill="#fff" stroke="#1D1D1F" stroke-width="7"/></g>
+      <g id="armR"><path d="M292 318 L 304 468" stroke="#1D1D1F" stroke-width="46" stroke-linecap="round"/><path d="M292 318 L 304 468" stroke="#3F6FB5" stroke-width="32" stroke-linecap="round"/>
+        <circle cx="304" cy="478" r="21" fill="#fff" stroke="#1D1D1F" stroke-width="7"/></g>
+      <!-- hoodie -->
+      <ellipse cx="210" cy="282" rx="86" ry="30" fill="#2E5594" stroke="#1D1D1F" stroke-width="7"/>
+      <path d="M126 300 Q 210 268 294 300 L 312 488 Q 210 506 108 488 Z" fill="#3F6FB5" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M150 420 Q 210 430 270 420 L 262 470 Q 210 478 158 470 Z" fill="none" stroke="#1D1D1F" stroke-width="5"/>
+      <path d="M192 300 L 186 360 M228 300 L 234 360" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <!-- head -->
+      <g id="head">
+        <circle cx="210" cy="160" r="108" fill="#fff" stroke="#1D1D1F" stroke-width="7"/>
+        <g id="eyes"></g>
+        <g id="brows" stroke="#1D1D1F" stroke-width="7" stroke-linecap="round" fill="none"></g>
+        <path id="mouth" fill="#1D1D1F" stroke="#1D1D1F" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+
+  <!-- speech bubble with the captions -->
+  <div id="bubble">
+    <svg id="bubbleBg" class="wob" viewBox="0 0 610 340" preserveAspectRatio="none">
+      <path d="M40 12 H570 Q598 12 598 40 V150 L 668 120 L 598 200 V300 Q598 328 570 328 H40 Q12 328 12 300 V40 Q12 12 40 12 Z" fill="#fff" stroke="#1D1D1F" stroke-width="7" stroke-linejoin="round"/>
+    </svg>
+    <div id="cap"></div>
+  </div>
+
+  <div class="tagbox wob2" id="tagL">EP. 5 · <b id="tagTxt">ROAD TO ABI 2027</b></div>
+  <div class="tagbox wob2" id="tagR">POINTS <span id="pts">10</span>/15</div>
+  <div id="plus1">+1</div>
+  <svg id="grain" width="1080" height="1920"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .55 0"/></filter><rect width="1080" height="1920" filter="url(#gr)"/></svg>
+</div>
+
+<script>
+const DATA = window.TIMINGS;
+const WORDS = DATA.words;
+const KEYS = DATA.keys;
+const clamp = x => Math.max(0, Math.min(1, x));
+const prog = (t, a, d = .35) => clamp((t - a) / d);
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eb = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const lineOf = key => { const i = KEYS.indexOf(key); if (i < 0) throw new Error('no line ' + key); return i; };
+function ws(key, prefix, nth = 0) {
+  const li = lineOf(key);
+  const m = WORDS.filter(w => w.line === li && (prefix === undefined || norm(w.w).startsWith(prefix)));
+  if (!m[nth]) throw new Error(`no word ${prefix} in ${key}`);
+  return m[nth].s;
+}
+const lineEnd = key => { const li = lineOf(key); const m = WORDS.filter(w => w.line === li); return m[m.length - 1].e; };
+function pop(el, t, a, o = {}) {
+  const { d = .4, dy = 40, s0 = .8, dx = 0, rot = 0 } = o;
+  const x = prog(t, a, d);
+  el.style.opacity = eo(x);
+  el.style.transform = `translate(${(1 - eo(x)) * dx}px, ${(1 - eo(x)) * dy}px) scale(${s0 + (1 - s0) * eb(x)}) rotate(${rot}deg)`;
+}
+function sweep(el, t, a) { const x = eo(prog(t, a, .4)); el.style.backgroundSize = `${x * 100}% 82%`; }
+function scrib(row, t, a) { row.classList.toggle('struck', t >= a); }
+
+// ---------- captions in the bubble ----------
+const chunks = [];
+DATA.lines.forEach((text, li) => {
+  const raw = text.split(/\s+/), lw = WORDS.filter(w => w.line === li), br = new Set();
+  let k = -1; raw.forEach(tok => { if (tok === '–') br.add(k); else k++; });
+  let cur = [];
+  lw.forEach((w, i) => {
+    cur.push(w);
+    if (cur.length >= 6 || (cur.length >= 2 && /[,.:?!]['’]?$/.test(w.w)) || br.has(i) || i === lw.length - 1) { chunks.push(cur); cur = []; }
+  });
+});
+chunks.forEach((c, i) => { const n = chunks[i + 1]; c.s = c[0].s; c.e = Math.min(n ? n[0].s : 999, c[c.length - 1].e + .5); });
+let shown = null;
+function renderCaptions(t) {
+  const c = chunks.find(c => t >= c.s - .08 && t < c.e);
+  const b = $('bubble');
+  if (c !== shown) {
+    shown = c;
+    $('cap').innerHTML = c ? `<div>${c.map(w => `<span class="w">${w.w}</span>`).join(' ')}</div>` : '';
+  }
+  // bubble pops in when speech starts after a pause and hides during long pauses
+  const near = chunks.find(c => t >= c.s - .2 && t < c.e + .15);
+  const firstOfRun = near && (chunks.indexOf(near) === 0 || near.s - chunks[chunks.indexOf(near) - 1].e > .3);
+  const a = near ? (firstOfRun ? eo(prog(t, near.s - .2, .2)) : 1) : 0;
+  b.style.opacity = a;
+  b.style.transform = `scale(${.85 + .15 * a})`;
+  b.style.transformOrigin = '100% 50%';
+  if (!c) return;
+  $('cap').querySelectorAll('.w').forEach((el, i) => {
+    const w = c[i]; el.className = 'w ' + (t < w.s ? 'f' : (t < w.e + .03 ? 'c' : 'p'));
+  });
+}
+function speaking(t) { return WORDS.some(w => t >= w.s && t < w.e); }
+
+// ---------- the student ----------
+const EYES = {
+  dot: '<ellipse cx="172" cy="148" rx="9" ry="13" fill="#1D1D1F"/><ellipse cx="248" cy="148" rx="9" ry="13" fill="#1D1D1F"/>',
+  wide: '<circle cx="170" cy="146" r="22" fill="#fff" stroke="#1D1D1F" stroke-width="6"/><circle cx="250" cy="146" r="22" fill="#fff" stroke="#1D1D1F" stroke-width="6"/><circle cx="172" cy="148" r="8" fill="#1D1D1F"/><circle cx="248" cy="148" r="8" fill="#1D1D1F"/>',
+  happy: '<path d="M152 152 Q 172 128 192 152 M228 152 Q 248 128 268 152" fill="none" stroke="#1D1D1F" stroke-width="8" stroke-linecap="round"/>',
+  side: '<ellipse cx="160" cy="146" rx="9" ry="13" fill="#1D1D1F"/><ellipse cx="236" cy="146" rx="9" ry="13" fill="#1D1D1F"/>',
+};
+const BROWS = { none: '', worried: '<path d="M150 112 L 190 122 M270 112 L 230 122"/>', up: '<path d="M150 108 Q 172 96 194 106 M226 106 Q 248 96 270 108"/>', angry: '<path d="M150 116 L 192 130 M270 116 L 228 130"/>' };
+const MOUTH = {
+  line: 'M188 214 Q 210 220 232 214', smile: 'M178 206 Q 210 236 242 206', frown: 'M184 222 Q 210 204 236 222',
+  big: 'M172 200 Q 210 206 248 200 Q 244 250 210 252 Q 176 250 172 200 Z', o: 'M196 210 Q 210 196 224 210 Q 228 236 210 238 Q 192 236 196 210 Z',
+};
+// poses: [left arm deg, right arm deg] (0 = hanging down, + = clockwise on screen)
+const POSE = { rest: [6, -6], point: [128, -10], wave: [8, -150], cheer: [150, -150], shrug: [52, -52], think: [10, -158], hips: [-30, 30], present: [100, -40] };
+// choreography: [time, pose, eyes, brows, mouthIdle]
+let KF = [];
+function buildKF() {
+  const S = Object.fromEntries(DATA.scenes.map(([n, a, b]) => [n, a]));
+  KF = [
+    [0, 'present', 'dot', 'none', 'smile'],
+    [ws('h2'), 'shrug', 'wide', 'worried', 'frown'],
+    [S.intro, 'point', 'dot', 'none', 'smile'],
+    [ws('i2', 'five'), 'hips', 'dot', 'angry', 'line'],
+    [S.t1, 'point', 'dot', 'none', 'smile'],
+    [ws('a2'), 'shrug', 'wide', 'worried', 'frown'],
+    [ws('a3'), 'point', 'happy', 'up', 'smile'],
+    [ws('a4'), 'present', 'happy', 'up', 'smile'],
+    [S.t2, 'point', 'dot', 'none', 'smile'],
+    [ws('b1'), 'think', 'side', 'up', 'line'],
+    [ws('b2'), 'shrug', 'wide', 'worried', 'frown'],
+    [ws('b2', 'write', 1), 'point', 'happy', 'up', 'smile'],
+    [ws('b3'), 'present', 'dot', 'up', 'smile'],
+    [S.t3, 'point', 'dot', 'none', 'smile'],
+    [ws('c1'), 'think', 'side', 'up', 'line'],
+    [ws('c2'), 'point', 'happy', 'up', 'smile'],
+    [ws('c3'), 'present', 'dot', 'none', 'smile'],
+    [S.t4, 'point', 'dot', 'none', 'smile'],
+    [ws('d1'), 'shrug', 'wide', 'worried', 'frown'],
+    [ws('d2', 'perhaps'), 'point', 'happy', 'up', 'smile'],
+    [ws('d3'), 'present', 'dot', 'none', 'smile'],
+    [S.t5, 'point', 'dot', 'none', 'smile'],
+    [ws('e1'), 'think', 'side', 'up', 'line'],
+    [ws('e2'), 'point', 'happy', 'up', 'smile'],
+    [ws('e3'), 'cheer', 'happy', 'up', 'smile'],
+    [S.bonus, 'hips', 'happy', 'up', 'smile'],
+    [ws('x2'), 'point', 'dot', 'none', 'smile'],
+    [S.recap, 'present', 'dot', 'none', 'smile'],
+    [ws('r3'), 'cheer', 'happy', 'up', 'smile'],
+    [S.outro, 'wave', 'happy', 'up', 'smile'],
+  ].sort((a, b) => a[0] - b[0]);
+}
+function rot(id, deg, ox, oy) { $(id).setAttribute('transform', `rotate(${deg} ${ox} ${oy})`); }
+let lastFace = '';
+function renderKid(t) {
+  let i = 0; while (i + 1 < KF.length && KF[i + 1][0] <= t) i++;
+  const cur = KF[i], prev = KF[Math.max(0, i - 1)];
+  const x = eo(prog(t, cur[0], .28));
+  let [l, r] = POSE[cur[1]].map((v, k) => POSE[prev[1]][k] + (v - POSE[prev[1]][k]) * x);
+  if (cur[1] === 'wave') r += Math.sin(t * 9) * 18;
+  if (cur[1] === 'cheer') { l += Math.sin(t * 8) * 8; r -= Math.sin(t * 8) * 8; }
+  rot('armL', l, 128, 318); rot('armR', r, 292, 318);
+  const face = cur[2] + cur[3];
+  if (face !== lastFace) { $('eyes').innerHTML = EYES[cur[2]]; $('brows').innerHTML = BROWS[cur[3]]; lastFace = face; }
+  // blink
+  const bl = (t % 3.7) < .1 && cur[2] !== 'happy';
+  $('eyes').setAttribute('transform', bl ? 'translate(0 148) scale(1 .12) translate(0 -148)' : '');
+  // talking: flap the mouth on active words
+  let m = MOUTH[cur[4]];
+  if (speaking(t)) { const o = Math.sin(t * 2 * Math.PI * 6.5); m = o > .1 ? MOUTH.big : (o > -.5 ? MOUTH.o : MOUTH[cur[4]]); }
+  const mouth = $('mouth');
+  mouth.setAttribute('d', m);
+  mouth.setAttribute('fill', m.endsWith('Z') ? '#7A1F1F' : 'none');
+  // idle sway + a little hop on pose changes
+  const hop = Math.sin(prog(t, cur[0], .3) * Math.PI) * 14;
+  $('kid').style.transform = `translateY(${-hop + Math.sin(t * 2.1) * 3}px) rotate(${Math.sin(t * 1.3) * 1.2}deg)`;
+  $('head').setAttribute('transform', `rotate(${Math.sin(t * 1.7) * 3} 210 260)`);
+}
+
+// ---------- whiteboard scenes ----------
+const LABEL = { hook: 'ROAD TO ABI 2027', intro: 'FALSE FRIENDS', t1: 'TRAP 1 · BECOME', t2: 'TRAP 2 · MEANING', t3: 'TRAP 3 · ACTUAL', t4: 'TRAP 4 · EVENTUALLY', t5: 'TRAP 5 · SENSIBLE', bonus: 'BONUS ROUND', recap: 'RECAP', outro: 'SEE YOU IN EP. 6' };
+let curScene = '';
+function renderBoard(t) {
+  for (const [n, a, b] of DATA.scenes) {
+    const el = $('w-' + n);
+    if (t < a - .01 || t > b + .01) { el.style.display = 'none'; continue; }
+    el.style.display = 'block';
+    const i = a === 0 ? 1 : eo(prog(t, a, .3)), o = 1 - eo(prog(t, b - .25, .25));
+    el.style.opacity = Math.min(i, o);
+    el.style.transform = `translateX(${(1 - i) * 60 - (1 - o) * 60}px)`;
+    if (n !== curScene) { curScene = n; $('tagTxt').textContent = LABEL[n]; }
+    SC[n](t);
+  }
+}
+const SC = {
+  hook(t) {
+    const u = $('hkUnder'), L = u.getTotalLength(); u.style.strokeDasharray = L; u.style.strokeDashoffset = L * (1 - eo(prog(t, ws('h1', 'meaning'), .5)));
+    $('hkN1').style.transformBox = 'fill-box';
+    pop($('hkN1'), t, ws('h2', 'big'), { d: .25, dy: 0, s0: 1.5, rot: -6 });
+    const r = $('hkRing'), L2 = r.getTotalLength(); r.style.strokeDasharray = L2; r.style.strokeDashoffset = L2 * (1 - eo(prog(t, ws('h2', 'mistake'), .5)));
+  },
+  intro(t) {
+    pop($('ip1'), t, ws('i1', 'german') - .05, { dx: -60, dy: 0, s0: 1 });
+    pop($('ip2'), t, ws('i1', 'similar') - .05, { dx: -60, dy: 0, s0: 1 });
+    pop($('ip3'), t, ws('i1', 'traps') - .05, { dx: -60, dy: 0, s0: 1 });
+    pop($('i5'), t, ws('i2', 'five'), { s0: .5 });
+  },
+  t1(t) {
+    pop($('t1p1'), t, ws('a1', 'turn') - .05, { s0: .4, dy: 0 });
+    pop($('t1p2'), t, ws('a3', 'get') - .05, { s0: .4, dy: 0 });
+    pop($('t1x'), t, ws('a2', 'many') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('t1ok'), t, ws('a3', 'many') - .1, { dx: -60, dy: 0, s0: 1 });
+    scrib($('t1x'), t, ws('a3', 'many'));
+    sweep($('t1h'), t, ws('a3', 'get'));
+    pop($('t1e1'), t, ws('a4', 'job') - .05, { s0: .4, dy: 0 });
+    pop($('t1e2'), t, ws('a4', 'help') - .05, { s0: .4, dy: 0 });
+  },
+  t2(t) {
+    pop($('t2p1'), t, ws('b1', 'stands') - .05, { s0: .4, dy: 0 });
+    pop($('t2p2'), t, ws('b2', 'opinion') - .05, { s0: .4, dy: 0 });
+    pop($('t2x'), t, ws('b2', 'in') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('t2ok'), t, ws('b2', 'write', 1) - .1, { dx: -60, dy: 0, s0: 1 });
+    scrib($('t2x'), t, ws('b2', 'write', 1));
+    sweep($('t2h'), t, ws('b2', 'opinion'));
+    pop($('t2e1'), t, ws('b3', 'believe') - .05, { s0: .4, dy: 0 });
+    pop($('t2e2'), t, ws('b3', 'convinced') - .05, { s0: .4, dy: 0 });
+  },
+  t3(t) {
+    pop($('t3p1'), t, ws('c1', 'real') - .05, { s0: .4, dy: 0 });
+    pop($('t3p2'), t, ws('c1', 'current') - .05, { s0: .4, dy: 0 });
+    pop($('t3x'), t, ws('c2', 'not') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('t3ok'), t, ws('c2', 'this') - .1, { dx: -60, dy: 0, s0: 1 });
+    scrib($('t3x'), t, ws('c2', 'not') + .3);
+    sweep($('t3h'), t, ws('c2', 'current'));
+    pop($('t3e1'), t, ws('c3', 'fact') - .05, { s0: .4, dy: 0 });
+    pop($('t3e2'), t, ws('c3', 'moment') - .05, { s0: .4, dy: 0 });
+  },
+  t4(t) {
+    pop($('t4p1'), t, ws('d1', 'end') - .05, { s0: .4, dy: 0 });
+    pop($('t4p2'), t, ws('d2', 'perhaps') - .05, { s0: .4, dy: 0 });
+    pop($('t4x'), t, ws('d1', 'not') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('t4ok'), t, ws('d2', 'perhaps') - .1, { dx: -60, dy: 0, s0: 1 });
+    scrib($('t4x'), t, ws('d2', 'perhaps'));
+    sweep($('t4h'), t, ws('d2', 'perhaps'));
+    pop($('t4e'), t, ws('d3') - .1, { dy: 0, s0: 1.4, rot: -3 });
+  },
+  t5(t) {
+    pop($('t5p1'), t, ws('e1', 'reasonable') - .05, { s0: .4, dy: 0 });
+    pop($('t5p2'), t, ws('e1', 'sensitive') - .05, { s0: .4, dy: 0 });
+    pop($('t5x'), t, ws('e1', 'what') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('t5ok'), t, ws('e2') - .1, { dx: -60, dy: 0, s0: 1 });
+    scrib($('t5x'), t, ws('e2'));
+    sweep($('t5h'), t, ws('e2', 'sensitive'));
+    pop($('t5e'), t, ws('e3', 'sensible', 1) - .1, { dy: 0, s0: 1.4, rot: -4 });
+  },
+  bonus(t) {
+    pop($('bx1'), t, ws('x2', 'handy') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('bx2'), t, ws('x2', 'chef') - .1, { dx: -60, dy: 0, s0: 1 });
+    pop($('bx3'), t, ws('x3', 'also') - .1, { dx: -60, dy: 0, s0: 1 });
+  },
+  recap(t) {
+    const at = [ws('r2', 'get'), ws('r2', 'in'), ws('r2', 'current'), ws('r3', 'perhaps'), ws('r3', 'sensitive')];
+    at.forEach((a, i) => pop($('rc' + (i + 1)), t, a - .1, { dx: -50, dy: 0, s0: 1 }));
+  },
+  outro(t) {
+    const a = DATA.scenes.find(s => s[0] === 'outro')[1];
+    pop($('o1'), t, a + .1, { s0: .6 });
+    pop($('o2'), t, a + .4, { dy: 20 });
+    pop($('o3'), t, a + .9, { dy: 40, s0: .7 });
+  },
+};
+
+// points counter: +1 at every fix's "right" moment
+let PTS = Array();
+function renderPoints(t) {
+  let n = 10, last = -9;
+  PTS.forEach(a => { if (t >= a) { n++; last = a; } });
+  $('pts').textContent = n;
+  const x = prog(t, last, .6);
+  $('tagR').style.transform = `scale(${1 + .25 * Math.sin(Math.min(1, x * 1.6) * Math.PI)})`;
+  $('tagR').style.color = n === 15 ? '#2E9E5B' : '#D63B30';
+  $('plus1').style.opacity = x > 0 && x < 1 ? 1 - x : 0;
+  $('plus1').style.transform = `translateY(${-x * 60}px)`;
+}
+
+let ready = false;
+window.render = function (t) {
+  if (!ready) {
+    buildKF();
+    PTS = [ws('a3', 'many'), ws('b2', 'write', 1), ws('c2', 'this'), ws('d2', 'perhaps'), ws('e2')];
+    ready = true;
+  }
+  const seed = 1 + Math.floor(t * 8) % 3;  // line "boil", like hand-drawn animation
+  $('turb').setAttribute('seed', seed); $('turb2').setAttribute('seed', seed);
+  renderBoard(t);
+  renderKid(t);
+  renderPoints(t);
+  renderCaptions(t);
+};
+</script>
+</body>
+</html>
